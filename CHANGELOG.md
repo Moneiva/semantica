@@ -192,6 +192,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **`pyarrow` 25.0.1 → 26.0.1 to clear CVE-2026-111497, and the core floor is now `pyarrow>=26.0.1`**
+  - PyArrow wheels before 26.0.1 bundle a Brotli decoder with an out-of-bounds write. Reading a Parquet or Arrow IPC file with Brotli-compressed data hands its contents to that decoder, so a crafted file can corrupt memory, crash the process or potentially run code. `ParquetIngestor` and `ArrowIngestor` read such files, so Semantica is on the affected path whenever it ingests files it does not control
+  - 26.0.1 is the first fixed release. The core floor in `pyproject.toml` moves from 14.0.0 to 26.0.1 so no install can resolve an affected version. `uv.lock`, `requirements-ci.txt` and the `.github/requirements` files that pin `pyarrow` were re-resolved with only `pyarrow` upgraded
+  - `.github/requirements/benchmark-extra.txt` does not resolve on its recorded Python 3.11 target, so its `pyarrow` pin and hashes were copied from `requirements-ci.txt` instead of regenerated
+
+- **`litellm` 1.100.4 → 1.116.0 and `transformers` 5.17.0 → 5.27.1, and the `bleach` and `pillow` advisories accepted, so `security-scan` passes again**
+  - `litellm` before 1.101.0 lets an authenticated user read another tenant's cached responses through the semantic cache (CVE-2026-89032). `transformers` before 5.25.0 lets an unauthenticated client of `transformers serve` load arbitrary models (CVE-2026-145808). Both move to the latest release, which carries no known advisory
+  - `transformers` 5.27.1 needs `huggingface-hub` 2.x, so `requirements-ci.txt` and `uv.lock` also move `huggingface-hub` to 2.8.0, `docling` to 2.159.2 (with `docling-core`, `docling-slim`, `docling-parse`, `docling-ibm-models`, `doclang`), `sentence-transformers` to 6.3.0, `fastembed` to 0.10.0, `tokenizers` to 0.23.3, `hf-xet` to 1.8.2 and `mail-parser` to 4.19.0, and add `kernels` and `tomlkit`. `litellm` 1.116.0 moves `boto3` and `botocore` to 1.45.10
+  - `bleach` 6.4.0 (GHSA-g75f-g53v-794x, slow regex in `linkify(parse_email=True)`) and `pillow` 13.0.0 (CVE-2026-137940, `ImageMath` divide trap on a crafted TIFF) are the latest releases and no patched version exists. Semantica never imports `bleach` and never calls `ImageMath`, so both IDs are accepted in `security-scan.yml`, each with a note to remove it and bump once a fixed release ships
+
 - **`uv.lock` moves `grpcio` 1.84.0 → 1.84.5 to clear CVE-2026-149818 (`GHSA-7cp4-9h55-9589`)**
   - A request with a non-UTF-8 method name crashes a `grpc.aio` server, and on servers with registered methods it can corrupt memory. Affected: 1.84.0–1.84.4, 1.85.0–1.85.4 and 1.86.0. Semantica never imports `grpc` and runs no gRPC server, so it only reaches `grpcio` as a client through vector-store and Google SDKs, which the advisory does not affect
   - 1.84.5 is the fixed release on the line the lock already used. Nothing else moves. `requirements-ci.txt` and the `.github/requirements` files pin 1.83.1, which the advisory does not affect, so they stay as they are

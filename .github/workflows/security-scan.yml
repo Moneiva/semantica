@@ -242,7 +242,20 @@ jobs:
           #   Semantica never imports orjson; langsmith, pinecone and pymilvus
           #   require it, so it cannot be dropped. Remove this entry and bump
           #   as soon as orjson ships a release after 3.13.0.
-          IGNORED_VULN_IDS="PYSEC-2026-4403,CVE-2026-111182,GHSA-8w9h-qcf8-jg86,PYSEC-2026-4404,CVE-2026-111186,GHSA-gxwc-9pfr-x84p,PYSEC-2026-4405,CVE-2026-111189,GHSA-xx49-6mph-j9xm,PYSEC-2026-4406,CVE-2026-120506,GHSA-x24x-6cph-g679"
+          # - bleach 6.4.0, GHSA-g75f-g53v-794x: slow regex in
+          #   bleach.linkify(parse_email=True), where a ~30 KB non-email string
+          #   costs seconds of CPU. The advisory names no patched version and
+          #   6.4.0 is the latest release, so there is nothing to bump to.
+          #   Semantica never imports bleach; it arrives through nbconvert.
+          #   Remove this entry and bump as soon as bleach ships a release
+          #   after 6.4.0 that the advisory lists as patched.
+          # - pillow 13.0.0, CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9): ImageMath
+          #   integer divide and modulo trap on INT32_MIN by -1, so a crafted
+          #   TIFF can crash a process that runs such an expression. No fixed
+          #   release exists and 13.0.0 is the latest. Semantica never calls
+          #   ImageMath. Remove this entry and bump as soon as pillow ships a
+          #   release after 13.0.0.
+          IGNORED_VULN_IDS="PYSEC-2026-4403,CVE-2026-111182,GHSA-8w9h-qcf8-jg86,PYSEC-2026-4404,CVE-2026-111186,GHSA-gxwc-9pfr-x84p,PYSEC-2026-4405,CVE-2026-111189,GHSA-xx49-6mph-j9xm,PYSEC-2026-4406,CVE-2026-120506,GHSA-x24x-6cph-g679,GHSA-g75f-g53v-794x,CVE-2026-137940,GHSA-rr9w-vmjp-9cg9"
 
           # Exported so the "Comment PR with Security Results" step below can
           # apply the same exclusion list to the raw report - it reads
