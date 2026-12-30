@@ -83,7 +83,7 @@ dependencies = [
   "loguru>=0.7.3",
   "structlog>=22.1.0",
   "httpx<0.29.0",
-  "pyarrow>=14.0.0"
+  "pyarrow>=26.0.1"
 ]
 
 [project.urls]

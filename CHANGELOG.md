@@ -192,6 +192,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
+- **`pyarrow` 25.0.1 → 26.0.1 to clear CVE-2026-111497, and the core floor is now `pyarrow>=26.0.1`**
+  - PyArrow wheels before 26.0.1 bundle a Brotli decoder with an out-of-bounds write. Reading a Parquet or Arrow IPC file with Brotli-compressed data hands its contents to that decoder, so a crafted file can corrupt memory, crash the process or potentially run code. `ParquetIngestor` and `ArrowIngestor` read such files, so Semantica is on the affected path whenever it ingests files it does not control
+  - 26.0.1 is the first fixed release. The core floor in `pyproject.toml` moves from 14.0.0 to 26.0.1 so no install can resolve an affected version. `uv.lock`, `requirements-ci.txt` and the `.github/requirements` files that pin `pyarrow` were re-resolved with only `pyarrow` upgraded
+  - `.github/requirements/benchmark-extra.txt` does not resolve on its recorded Python 3.11 target, so its `pyarrow` pin and hashes were copied from `requirements-ci.txt` instead of regenerated
+
 - **`uv.lock` moves `grpcio` 1.84.0 → 1.84.5 to clear CVE-2026-149818 (`GHSA-7cp4-9h55-9589`)**
   - A request with a non-UTF-8 method name crashes a `grpc.aio` server, and on servers with registered methods it can corrupt memory. Affected: 1.84.0–1.84.4, 1.85.0–1.85.4 and 1.86.0. Semantica never imports `grpc` and runs no gRPC server, so it only reaches `grpcio` as a client through vector-store and Google SDKs, which the advisory does not affect
   - 1.84.5 is the fixed release on the line the lock already used. Nothing else moves. `requirements-ci.txt` and the `.github/requirements` files pin 1.83.1, which the advisory does not affect, so they stay as they are
